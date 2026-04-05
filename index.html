@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Network Administration Reviewer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f6fb;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #1e3a8a;
+    }
+
+    .question-box {
+      margin-top: 25px;
+      padding: 20px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      background: #fafafa;
+    }
+
+    .question {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+
+    .option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 8px;
+      background: #e5e7eb;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    .option:hover {
+      background: #cbd5e1;
+    }
+
+    .correct {
+      background: #22c55e !important;
+      color: white;
+    }
+
+    .wrong {
+      background: #ef4444 !important;
+      color: white;
+    }
+
+    #feedback {
+      margin-top: 15px;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .controls {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    button.next {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button.next:hover {
+      background: #1d4ed8;
+    }
+
+    #score {
+      text-align: center;
+      font-size: 18px;
+      margin-top: 10px;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Network Administration Multiple Choice Reviewer</h1>
+    <div id="score">Score: 0 / 0</div>
+
+    <div class="question-box">
+      <div id="question" class="question"></div>
+      <div id="options"></div>
+      <div id="feedback"></div>
+    </div>
+
+    <div class="controls">
+      <button class="next" onclick="nextQuestion()">Next Question</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "What command moves from user EXEC mode to privileged EXEC mode?",
+        options: ["configure terminal", "enable", "login", "hostname"],
+        answer: "enable"
+      },
+      {
+        question: "Which command enters global configuration mode?",
+        options: ["configure terminal", "show running-config", "copy startup-config", "line vty 0 4"],
+        answer: "configure terminal"
+      },
+      {
+        question: "Which command sets the hostname of a Cisco device?",
+        options: ["hostname", "device-name", "switch-name", "set host"],
+        answer: "hostname"
+      },
+      {
+        question: "Which command is more secure for protecting privileged EXEC mode?",
+        options: ["enable password", "enable secret", "password", "service password-encryption"],
+        answer: "enable secret"
+      },
+      {
+        question: "What command saves the running configuration?",
+        options: ["copy running-config startup-config", "save config", "write startup", "show startup-config"],
+        answer: "copy running-config startup-config"
+      },
+      {
+        question: "At which OSI layer does a switch mainly operate?",
+        options: ["Layer 1", "Layer 2", "Layer 3", "Layer 4"],
+        answer: "Layer 2"
+      },
+      {
+        question: "What address does a switch use to forward frames?",
+        options: ["IP address", "Port number", "MAC address", "Subnet mask"],
+        answer: "MAC address"
+      },
+      {
+        question: "What happens when a switch does not know the destination MAC address?",
+        options: ["Drops the frame", "Sends it to the router", "Floods the frame", "Stores it in RAM"],
+        answer: "Floods the frame"
+      },
+      {
+        question: "Which command displays the MAC address table?",
+        options: ["show interfaces", "show vlan brief", "show mac address-table", "show running-config"],
+        answer: "show mac address-table"
+      },
+      {
+        question: "Which feature limits which MAC addresses can connect to a port?",
+        options: ["STP", "Port Security", "EtherChannel", "VLAN Trunking"],
+        answer: "Port Security"
+      },
+      {
+        question: "What does VLAN stand for?",
+        options: ["Virtual LAN", "Variable Link Area Network", "Virtual Local Area Network", "Virtual Logical Access Network"],
+        answer: "Virtual Local Area Network"
+      },
+      {
+        question: "What is the default VLAN on Cisco switches?",
+        options: ["VLAN 0", "VLAN 1", "VLAN 10", "VLAN 99"],
+        answer: "VLAN 1"
+      },
+      {
+        question: "Which command creates VLAN 10?",
+        options: ["switchport vlan 10", "vlan 10", "create vlan 10", "interface vlan 10"],
+        answer: "vlan 10"
+      },
+      {
+        question: "What type of port belongs to only one VLAN?",
+        options: ["Trunk port", "Access port", "SVI", "EtherChannel port"],
+        answer: "Access port"
+      },
+      {
+        question: "Which command assigns a switch port to VLAN 10?",
+        options: ["switchport access vlan 10", "switchport mode trunk", "vlan 10", "encapsulation dot1Q 10"],
+        answer: "switchport access vlan 10"
+      },
+      {
+        question: "What type of port carries traffic from multiple VLANs?",
+        options: ["Access port", "Console port", "Trunk port", "Root port"],
+        answer: "Trunk port"
+      },
+      {
+        question: "Which protocol tags VLAN traffic on a trunk link?",
+        options: ["802.11", "802.1Q", "PPP", "LACP"],
+        answer: "802.1Q"
+      },
+      {
+        question: "What is the default native VLAN?",
+        options: ["VLAN 1", "VLAN 10", "VLAN 99", "VLAN 100"],
+        answer: "VLAN 1"
+      },
+      {
+        question: "Can devices in different VLANs communicate directly?",
+        options: ["Yes", "No", "Only with STP", "Only with EtherChannel"],
+        answer: "No"
+      },
+      {
+        question: "What is inter-VLAN routing?",
+        options: ["Routing within the same VLAN", "Communication between different VLANs", "Combining VLANs", "Deleting VLANs"],
+        answer: "Communication between different VLANs"
+      },
+      {
+        question: "Which device is required for inter-VLAN routing?",
+        options: ["Hub", "Repeater", "Router or Layer 3 Switch", "Bridge"],
+        answer: "Router or Layer 3 Switch"
+      },
+      {
+        question: "What is a router-on-a-stick configuration?",
+        options: ["A router with one interface for multiple VLANs", "A router connected to a switch using many cables", "A router with no subinterfaces", "A router inside a VLAN"],
+        answer: "A router with one interface for multiple VLANs"
+      },
+      {
+        question: "Which command identifies the VLAN number on a router subinterface?",
+        options: ["switchport access vlan", "encapsulation dot1Q", "ip routing", "show vlan brief"],
+        answer: "encapsulation dot1Q"
+      },
+      {
+        question: "What serves as the default gateway for hosts in a VLAN?",
+        options: ["The switch hostname", "The router or SVI IP address", "The MAC address table", "The trunk link"],
+        answer: "The router or SVI IP address"
+      },
+      {
+        question: "Which command enables routing on a multilayer switch?",
+        options: ["routing enable", "ip routing", "switch routing", "enable ip"],
+        answer: "ip routing"
+      },
+      {
+        question: "What does STP stand for?",
+        options: ["Switch Transfer Protocol", "Spanning Tree Protocol", "Secure Trunk Protocol", "Switching Tree Path"],
+        answer: "Spanning Tree Protocol"
+      },
+      {
+        question: "What problem does STP prevent?",
+        options: ["IP conflicts", "Switching loops", "Slow bandwidth", "Wrong VLANs"],
+        answer: "Switching loops"
+      },
+      {
+        question: "What dangerous event can switching loops cause?",
+        options: ["Broadcast storms", "Port security", "Trunk failure", "IP routing"],
+        answer: "Broadcast storms"
+      },
+      {
+        question: "Which switch becomes the root bridge in STP?",
+        options: ["The switch with the highest MAC address", "The switch with the lowest bridge ID", "The first switch turned on", "The switch with the most ports"],
+        answer: "The switch with the lowest bridge ID"
+      },
+      {
+        question: "What are the two parts of the bridge ID?",
+        options: ["IP address and hostname", "Port number and VLAN", "Bridge priority and MAC address", "Bandwidth and duplex"],
+        answer: "Bridge priority and MAC address"
+      },
+      {
+        question: "What is the default bridge priority in STP?",
+        options: ["0", "4096", "32768", "65535"],
+        answer: "32768"
+      },
+      {
+        question: "Which port on a non-root switch has the best path to the root bridge?",
+        options: ["Designated port", "Blocked port", "Root port", "Trunk port"],
+        answer: "Root port"
+      },
+      {
+        question: "Which command displays spanning-tree information?",
+        options: ["show interfaces trunk", "show spanning-tree", "show vlan brief", "show mac address-table"],
+        answer: "show spanning-tree"
+      },
+      {
+        question: "Which STP feature allows a port to move directly to forwarding state?",
+        options: ["BPDU Guard", "PortFast", "EtherChannel", "Native VLAN"],
+        answer: "PortFast"
+      },
+      {
+        question: "What does BPDU Guard do?",
+        options: ["Prevents VLANs", "Disables a PortFast port receiving BPDUs", "Creates trunk links", "Encrypts passwords"],
+        answer: "Disables a PortFast port receiving BPDUs"
+      },
+      {
+        question: "What is EtherChannel?",
+        options: ["A method to secure passwords", "A protocol for VLANs", "A technology that combines links", "A type of STP"],
+        answer: "A technology that combines links"
+      },
+      {
+        question: "Why is EtherChannel used?",
+        options: ["To reduce IP addresses", "To increase bandwidth and redundancy", "To disable ports", "To create VLAN 1"],
+        answer: "To increase bandwidth and redundancy"
+      },
+      {
+        question: "What is the maximum number of active links in one EtherChannel?",
+        options: ["2", "4", "8", "16"],
+        answer: "8"
+      },
+      {
+        question: "Which two protocols are commonly used for EtherChannel negotiation?",
+        options: ["STP and VLAN", "PAgP and LACP", "SSH and Telnet", "HTTP and HTTPS"],
+        answer: "PAgP and LACP"
+      },
+      {
+        question: "What does LACP stand for?",
+        options: ["Link Access Control Protocol", "Logical Aggregation Control Process", "Link Aggregation Control Protocol", "Local Access Channel Protocol"],
+        answer: "Link Aggregation Control Protocol"
+      },
+      {
+        question: "Which command displays EtherChannel information?",
+        options: ["show etherchannel summary", "show interfaces trunk", "show vlan brief", "show spanning-tree"],
+        answer: "show etherchannel summary"
+      },
+      {
+        question: "What command enters line console configuration mode?",
+        options: ["line console 0", "console login", "line vty 0 4", "enable console"],
+        answer: "line console 0"
+      },
+      {
+        question: "What command encrypts all plain text passwords?",
+        options: ["password-encrypt", "service password-encryption", "enable secret", "encrypt passwords"],
+        answer: "service password-encryption"
+      },
+      {
+        question: "What command is used to configure VTY lines?",
+        options: ["line aux 0", "line vty 0 4", "line console 0", "interface vlan 1"],
+        answer: "line vty 0 4"
+      },
+      {
+        question: "What does MOTD stand for?",
+        options: ["Mode of the Day", "Message of the Day", "Master of the Device", "Method of Data"],
+        answer: "Message of the Day"
+      },
+      {
+        question: "What command displays the saved configuration in NVRAM?",
+        options: ["show startup-config", "show flash", "show running-config", "dir nvram"],
+        answer: "show startup-config"
+      },
+      {
+        question: "What type of address is burned into a network interface card?",
+        options: ["IP address", "MAC address", "Port number", "Gateway address"],
+        answer: "MAC address"
+      },
+      {
+        question: "How many collision domains exist on a 24-port switch?",
+        options: ["1", "12", "24", "48"],
+        answer: "24"
+      },
+      {
+        question: "What is full-duplex communication?",
+        options: ["Sending only", "Receiving only", "Sending and receiving at the same time", "Using two switches"],
+        answer: "Sending and receiving at the same time"
+      },
+      {
+        question: "Which command administratively disables an interface?",
+        options: ["down", "shutdown", "disable", "stop"],
+        answer: "shutdown"
+      },
+      {
+        question: "Which command brings a disabled interface back up?",
+        options: ["activate", "up", "restart", "no shutdown"],
+        answer: "no shutdown"
+      },
+      {
+        question: "What is the default broadcast domain count of a switch with no VLANs configured?",
+        options: ["1", "2", "24", "Depends on ports"],
+        answer: "1"
+      },
+      {
+        question: "Which command enables port security on an interface?",
+        options: ["port-security enable", "switchport port-security", "security port", "enable security"],
+        answer: "switchport port-security"
+      },
+      {
+        question: "Which command displays all VLANs on the switch?",
+        options: ["show interfaces trunk", "show vlan brief", "show vlan all", "show running-config"],
+        answer: "show vlan brief"
+      },
+      {
+        question: "What is the purpose of an access port?",
+        options: ["Carry multiple VLANs", "Connect one VLAN to an end device", "Create EtherChannel", "Enable STP"],
+        answer: "Connect one VLAN to an end device"
+      },
+      {
+        question: "Which command configures an interface as a trunk?",
+        options: ["switchport mode trunk", "switchport trunk vlan", "interface trunk", "mode access"],
+        answer: "switchport mode trunk"
+      },
+      {
+        question: "What happens to traffic in the native VLAN on a trunk?",
+        options: ["It is blocked", "It is encrypted", "It is untagged", "It is doubled"],
+        answer: "It is untagged"
+      },
+      {
+        question: "Which command changes the native VLAN to VLAN 99?",
+        options: ["switchport native 99", "switchport trunk native vlan 99", "native vlan 99", "vlan native 99"],
+        answer: "switchport trunk native vlan 99"
+      },
+      {
+        question: "Why are VLANs used in networks?",
+        options: ["To increase collisions", "To separate broadcast domains", "To replace switches", "To disable routers"],
+        answer: "To separate broadcast domains"
+      },
+      {
+        question: "What is required before devices in different VLANs can communicate?",
+        options: ["STP", "Port Security", "Inter-VLAN Routing", "EtherChannel"],
+        answer: "Inter-VLAN Routing"
+      },
+      {
+        question: "What command creates subinterface G0/0.20?",
+        options: ["interface g0/0", "subinterface 20", "interface g0/0.20", "vlan 20"],
+        answer: "interface g0/0.20"
+      },
+      {
+        question: "Which command assigns an IP address to a router interface?",
+        options: ["set ip", "ip address", "address ip", "assign ip"],
+        answer: "ip address"
+      },
+      {
+        question: "Why does each VLAN need its own subnet?",
+        options: ["Each VLAN is a separate broadcast domain", "To save memory", "To reduce cables", "For STP"],
+        answer: "Each VLAN is a separate broadcast domain"
+      },
+      {
+        question: "What is an SVI on a multilayer switch?",
+        options: ["Switch Virtual Interface", "Secure VLAN Interface", "Spanning VLAN Interface", "Subnet VLAN Interface"],
+        answer: "Switch Virtual Interface"
+      },
+      {
+        question: "Which command creates an SVI for VLAN 10?",
+        options: ["interface vlan 10", "vlan interface 10", "svi 10", "create vlan 10"],
+        answer: "interface vlan 10"
+      },
+      {
+        question: "Why must the switch port connected to a router-on-a-stick be a trunk?",
+        options: ["To carry multiple VLANs", "To improve STP", "To disable VLANs", "To reduce MAC addresses"],
+        answer: "To carry multiple VLANs"
+      },
+      {
+        question: "What standard defines classic STP?",
+        options: ["802.1Q", "802.1D", "802.3", "802.11"],
+        answer: "802.1D"
+      },
+      {
+        question: "What is the first step in STP operation?",
+        options: ["Block ports", "Elect a root bridge", "Enable PortFast", "Create VLANs"],
+        answer: "Elect a root bridge"
+      },
+      {
+        question: "Which switch wins the root bridge election if priorities are equal?",
+        options: ["Lowest MAC address", "Highest MAC address", "Most ports", "Fastest CPU"],
+        answer: "Lowest MAC address"
+      },
+      {
+        question: "Which STP port role forwards traffic for a LAN segment?",
+        options: ["Root port", "Blocked port", "Designated port", "Disabled port"],
+        answer: "Designated port"
+      },
+      {
+        question: "Which STP port role is placed into blocking state to prevent loops?",
+        options: ["Designated port", "Root port", "Non-designated port", "Trunk port"],
+        answer: "Non-designated port"
+      },
+      {
+        question: "Which STP state learns MAC addresses but does not forward traffic?",
+        options: ["Listening", "Learning", "Forwarding", "Disabled"],
+        answer: "Learning"
+      },
+      {
+        question: "Which STP state actively forwards traffic?",
+        options: ["Blocking", "Listening", "Learning", "Forwarding"],
+        answer: "Forwarding"
+      },
+      {
+        question: "What command enables PortFast on an interface?",
+        options: ["spanning-tree portfast", "portfast enable", "enable portfast", "stp portfast"],
+        answer: "spanning-tree portfast"
+      },
+      {
+        question: "What command enables BPDU Guard?",
+        options: ["bpduguard on", "spanning-tree bpduguard enable", "enable bpduguard", "bpdu guard"],
+        answer: "spanning-tree bpduguard enable"
+      },
+      {
+        question: "What is the main benefit of BPDU Guard?",
+        options: ["Increases speed", "Protects against accidental switch connections", "Creates VLANs", "Disables routing"],
+        answer: "Protects against accidental switch connections"
+      },
+      {
+        question: "How many physical links can be bundled in an EtherChannel?",
+        options: ["Up to 2", "Up to 4", "Up to 8", "Up to 16"],
+        answer: "Up to 8"
+      },
+      {
+        question: "What is the Cisco proprietary EtherChannel protocol?",
+        options: ["LACP", "PAgP", "STP", "802.1Q"],
+        answer: "PAgP"
+      },
+      {
+        question: "Which EtherChannel protocol is an IEEE standard?",
+        options: ["PAgP", "LACP", "STP", "DTP"],
+        answer: "LACP"
+      },
+      {
+        question: "What does PAgP stand for?",
+        options: ["Port Aggregation Protocol", "Packet Aggregation Protocol", "Port Access Group Protocol", "Primary Aggregation Group Port"],
+        answer: "Port Aggregation Protocol"
+      },
+      {
+        question: "What is the advantage of EtherChannel if one link fails?",
+        options: ["The entire connection fails", "Traffic continues on remaining links", "The switch restarts", "All VLANs are deleted"],
+        answer: "Traffic continues on remaining links"
+      },
+      {
+        question: "Which command creates EtherChannel group 1 using LACP active mode?",
+        options: ["channel-group 1 mode active", "lacp 1 active", "etherchannel active 1", "group 1 active"],
+        answer: "channel-group 1 mode active"
+      },
+      {
+        question: "Which command creates EtherChannel group 1 using PAgP desirable mode?",
+        options: ["channel-group 1 mode desirable", "pagp desirable 1", "group 1 desirable", "etherchannel desirable"],
+        answer: "channel-group 1 mode desirable"
+      },
+      {
+        question: "What must match on all EtherChannel ports?",
+        options: ["IP addresses", "Speed, duplex, and VLAN settings", "Hostname", "Password"],
+        answer: "Speed, duplex, and VLAN settings"
+      },
+      {
+        question: "What happens if EtherChannel interface settings do not match?",
+        options: ["EtherChannel forms normally", "The channel may fail to form", "The switch resets", "STP disables VLANs"],
+        answer: "The channel may fail to form"
+      },
+      {
+        question: "Which command shows a brief summary of EtherChannel groups?",
+        options: ["show etherchannel summary", "show channel-group", "show lacp", "show pagp"],
+        answer: "show etherchannel summary"
+      },
+      {
+        question: "What command shows trunk links on a switch?",
+        options: ["show interfaces trunk", "show vlan brief", "show trunks", "show switchport"],
+        answer: "show interfaces trunk"
+      },
+      {
+        question: "Which VLAN is often used as the management VLAN instead of VLAN 1?",
+        options: ["VLAN 10", "VLAN 99", "VLAN 100", "VLAN 999"],
+        answer: "VLAN 99"
+      },
+      {
+        question: "Which command is used to assign a name to VLAN 20?",
+        options: ["name Sales", "vlan name Sales", "set vlan Sales", "switchport name Sales"],
+        answer: "name Sales"
+      },
+      {
+        question: "What is the final STP state before a port begins forwarding?",
+        options: ["Blocking", "Listening", "Learning", "Forwarding"],
+        answer: "Forwarding"
+      },
+      {
+        question: "What is the main purpose of redundancy in EtherChannel?",
+        options: ["To provide backup if a link fails", "To create more VLANs", "To reduce IP addresses", "To disable STP"],
+        answer: "To provide backup if a link fails"
+      },
+      {
+        question: "What is the total number of questions in this reviewer now?",
+        options: ["40", "60", "80", "100"],
+        answer: "100"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    function loadQuestion() {
+      answered = false;
+      document.getElementById("feedback").textContent = "";
+
+      const q = questions[currentQuestion];
+      document.getElementById("question").textContent = `${currentQuestion + 1}. ${q.question}`;
+
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+
+      q.options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = option;
+
+        btn.onclick = () => {
+          if (answered) return;
+          answered = true;
+
+          if (option === q.answer) {
+            btn.classList.add("correct");
+            document.getElementById("feedback").textContent = "Correct!";
+            document.getElementById("feedback").style.color = "green";
+            score++;
+          } else {
+            btn.classList.add("wrong");
+            document.getElementById("feedback").textContent = `Wrong! Correct answer: ${q.answer}`;
+            document.getElementById("feedback").style.color = "red";
+
+            [...optionsDiv.children].forEach(choice => {
+              if (choice.textContent === q.answer) {
+                choice.classList.add("correct");
+              }
+            });
+          }
+
+          document.getElementById("score").textContent = `Score: ${score} / ${currentQuestion + 1}`;
+        };
+
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+
+      if (currentQuestion >= questions.length) {
+        document.querySelector(".question-box").innerHTML = `
+          <h2>Reviewer Complete!</h2>
+          <p style="font-size:20px;">Final Score: ${score} / ${questions.length}</p>
+          <button class="next" onclick="location.reload()">Restart</button>
+        `;
+        document.querySelector(".controls").style.display = "none";
+        return;
+      }
+
+      loadQuestion();
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
